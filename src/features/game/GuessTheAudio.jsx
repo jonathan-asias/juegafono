@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import PropTypes from 'prop-types'
 import { useAudioEngine } from '../audio/useAudioEngine.js'
 import { useLiveAnnouncer } from '../../a11y/useLiveAnnouncer.js'
@@ -114,11 +114,6 @@ export function GuessTheAudio({ region }) {
   const [revealed, setRevealed] = useState(false)
 
   const { play, stop, hasError } = useAudioEngine(correct?.audioSrc)
-  const optionSignature = useMemo(
-    () => options.map((o) => o.id).join('|'),
-    [options],
-  )
-  const autoplayRoundRef = useRef(0)
 
   const resetRound = useCallback(() => {
     setOptions(buildGameOptions(region))
@@ -133,17 +128,6 @@ export function GuessTheAudio({ region }) {
   useEffect(() => {
     markPlayed().catch(() => {})
   }, [markPlayed])
-
-  useEffect(() => {
-    if (!correct) return undefined
-    autoplayRoundRef.current += 1
-    const round = autoplayRoundRef.current
-    const t = window.setTimeout(() => {
-      if (round !== autoplayRoundRef.current) return
-      if (!hasError) play()
-    }, 250)
-    return () => window.clearTimeout(t)
-  }, [correct, hasError, play, optionSignature])
 
   const handleSelect = useCallback(
     (animal) => {
@@ -187,13 +171,13 @@ export function GuessTheAudio({ region }) {
           onClick={() => {
             stop()
             play()
-            announce('Escuchando de nuevo el sonido misterioso.', 'polite')
+            announce('Escuchando el sonido misterioso.', 'polite')
           }}
           className="min-h-12 rounded-2xl px-4 py-3 text-sm font-semibold text-white"
           style={{ backgroundColor: `var(${region.colorVarAccent})` }}
-          aria-label="Escuchar de nuevo el sonido misterioso"
+          aria-label="Escuchar el sonido misterioso del animal"
         >
-          Escuchar de nuevo
+          Escuchar el sonido
         </button>
 
         {revealed ? (

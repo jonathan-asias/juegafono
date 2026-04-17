@@ -10,6 +10,12 @@ function devLog(...args) {
   }
 }
 
+/** Web Audio decodeAudioData falla con algunos MP3/M4A; HTML5 <audio> los reproduce bien. */
+function preferHtml5ForSrc(src) {
+  if (!src || typeof src !== 'string') return false
+  return /\.(mp3|m4a|aac)$/i.test(src.split('?')[0] ?? '')
+}
+
 /**
  * Motor de audio local (sin fetch explícito): el SW sirve el archivo cacheado.
  * @param {string | undefined | null} audioSrc
@@ -35,11 +41,12 @@ export function useAudioEngine(audioSrc) {
       return undefined
     }
 
-    devLog('init Howl', audioSrc)
+    const html5 = preferHtml5ForSrc(audioSrc)
+    devLog('init Howl', audioSrc, html5 ? '(html5)' : '(web audio)')
     const sound = new Howl({
       src: [audioSrc],
       preload: true,
-      html5: false,
+      html5,
       onload: () => {
         setIsLoading(false)
         setDuration(sound.duration() || 0)

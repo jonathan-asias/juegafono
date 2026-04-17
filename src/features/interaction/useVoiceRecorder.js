@@ -1,14 +1,37 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+/** Intervalo (ms) para recibir chunks; sin esto varios navegadores no entregan audio al detener. */
+const RECORDING_TIMESLICE_MS = 200
+
+const RECORDING_MIME_CANDIDATES = [
+  'audio/webm;codecs=opus',
+  'audio/webm',
+  'audio/mp4',
+  'audio/mp4;codecs=mp4a.40.2',
+]
+
+function pickRecordingMimeType() {
+  if (typeof MediaRecorder === 'undefined') return ''
+  const { isTypeSupported } = MediaRecorder
+  if (typeof isTypeSupported !== 'function') return ''
+  for (const mimeType of RECORDING_MIME_CANDIDATES) {
+    if (isTypeSupported(mimeType)) return mimeType
+  }
+  return ''
+}
+
 /**
  * Grabación de voz (Fase 6): permisos + MediaRecorder.
  * Principio pedagógico + privacidad:
  * - La grabación NO se analiza ni se compara.
- * - La grabación NO se persiste: no se guarda en estado, no se convierte a Blob, no se reproduce.
+ * - La grabación no se envía a ningún servidor: solo existe en memoria en esta sesión
+ *   para que la persona pueda escucharla; al repetir la actividad o salir se libera.
  *
  * @returns {{
  *  permissionState: 'granted' | 'denied' | 'prompt',
  *  status: 'idle' | 'recording' | 'celebrating',
+ *  recordingUrl: string | null,
+ *  recordingEmpty: boolean,
  *  analyserNode: AnalyserNode | null,
  *  error: string | null,
  *  requestPermission: () => Promise<void>,
@@ -20,14 +43,30 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 export function useVoiceRecorder() {
   const [permissionState, setPermissionState] = useState('prompt')
   const [status, setStatus] = useState('idle')
+  const [recordingBlob, setRecordingBlob] = useState(null)
+  const [recordingUrl, setRecordingUrl] = useState(null)
+  const [recordingEmpty, setRecordingEmpty] = useState(false)
   const [analyserNode, setAnalyserNode] = useState(null)
   const [error, setError] = useState(null)
 
   const streamRef = useRef(null)
   const recorderRef = useRef(null)
+  const chunksRef = useRef([])
   const audioContextRef = useRef(null)
   const sourceNodeRef = useRef(null)
   const analyserRef = useRef(null)
+
+  useEffect(() => {
+    if (!recordingBlob) {
+      setRecordingUrl(null)
+      return undefined
+    }
+    const u = URL.createObjectURL(recordingBlob)
+    setRecordingUrl(u)
+    return () => {
+      URL.revokeObjectURL(u)
+    }
+  }, [recordingBlob])
 
   const cleanup = useCallback(async () => {
     const rec = recorderRef.current
@@ -80,6 +119,7 @@ export function useVoiceRecorder() {
   }, [])
 
   const requestPermission = useCallback(async () => {
+    console.log('[VoiceRecorder] requestPermission llamado')
     setError(null)
 
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -90,6 +130,7 @@ export function useVoiceRecorder() {
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      console.log('[VoiceRecorder] stream obtenido', stream)
       for (const t of stream.getTracks()) t.stop()
       setPermissionState('granted')
     } catch (e) {
@@ -99,8 +140,12 @@ export function useVoiceRecorder() {
   }, [])
 
   const startRecording = useCallback(async () => {
+    console.log('[VoiceRecorder] startRecording llamado')
     setError(null)
     setStatus('idle')
+    setRecordingBlob(null)
+    setRecordingEmpty(false)
+    chunksRef.current = []
 
     if (!navigator.mediaDevices?.getUserMedia) {
       setPermissionState('denied')
@@ -110,15 +155,20 @@ export function useVoiceRecorder() {
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      console.log('[VoiceRecorder] stream obtenido', stream)
       streamRef.current = stream
       setPermissionState('granted')
 
-      const recorder = new MediaRecorder(stream)
+      const mimeType = pickRecordingMimeType()
+      const recorder = mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream)
       recorderRef.current = recorder
+      console.log('[VoiceRecorder] MediaRecorder creado', recorder.state)
 
-      // Privacidad: descartar inmediatamente cualquier chunk.
-      recorder.ondataavailable = () => {
-        // Intencionalmente vacío: NO persistir.
+      recorder.ondataavailable = (event) => {
+        console.log('[VoiceRecorder] chunk recibido', event.data?.size ?? 0)
+        if (event.data && event.data.size > 0) chunksRef.current.push(event.data)
       }
 
       recorder.onerror = (ev) => {
@@ -126,7 +176,23 @@ export function useVoiceRecorder() {
       }
 
       recorder.onstop = () => {
-        // Inmediatamente liberar recursos del sistema.
+        const mime = recorder.mimeType || 'audio/webm'
+        const parts = chunksRef.current
+        chunksRef.current = []
+        const blob = parts.length ? new Blob(parts, { type: mime }) : null
+        if (blob) {
+          console.log('[VoiceRecorder] Blob creado', blob.size, blob.type)
+        } else {
+          console.log('[VoiceRecorder] Blob creado', 0, '(sin blob)')
+        }
+        if (blob && blob.size > 0) {
+          setRecordingEmpty(false)
+          setRecordingBlob(blob)
+        } else {
+          setRecordingEmpty(true)
+          setRecordingBlob(null)
+        }
+
         cleanup()
           .catch(() => {})
           .finally(() => {
@@ -153,7 +219,7 @@ export function useVoiceRecorder() {
         setAnalyserNode(analyser)
       }
 
-      recorder.start()
+      recorder.start(RECORDING_TIMESLICE_MS)
       setStatus('recording')
     } catch (e) {
       setPermissionState('denied')
@@ -163,9 +229,21 @@ export function useVoiceRecorder() {
   }, [cleanup])
 
   const stopRecording = useCallback(() => {
+    console.log(
+      '[VoiceRecorder] stopRecording llamado, chunks:',
+      chunksRef.current.length,
+    )
     const rec = recorderRef.current
     if (!rec) return
     if (rec.state === 'inactive') return
+    try {
+      // Asegura un último chunk antes de stop en navegadores que no lo envían solos.
+      if (rec.state === 'recording' && typeof rec.requestData === 'function') {
+        rec.requestData()
+      }
+    } catch {
+      // ignore
+    }
     try {
       rec.stop()
     } catch (e) {
@@ -176,6 +254,9 @@ export function useVoiceRecorder() {
   const reset = useCallback(() => {
     setError(null)
     setStatus('idle')
+    setRecordingBlob(null)
+    setRecordingEmpty(false)
+    chunksRef.current = []
     cleanup().catch(() => {})
   }, [cleanup])
 
@@ -188,6 +269,8 @@ export function useVoiceRecorder() {
   return {
     permissionState,
     status,
+    recordingUrl,
+    recordingEmpty,
     analyserNode,
     error,
     requestPermission,

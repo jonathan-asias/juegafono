@@ -11,18 +11,30 @@ function makeStream() {
 }
 
 class MediaRecorderMock {
-  constructor(stream) {
+  static isTypeSupported() {
+    return true
+  }
+
+  constructor(stream, options = {}) {
     this.stream = stream
+    this.mimeType = options.mimeType ?? ''
     this.state = 'inactive'
     this.ondataavailable = null
     this.onerror = null
     this.onstop = null
   }
+
   start() {
     this.state = 'recording'
   }
+
+  requestData() {}
+
   stop() {
     this.state = 'inactive'
+    this.ondataavailable?.({
+      data: new Blob([new Uint8Array([1, 2, 3])], { type: 'audio/webm' }),
+    })
     this.onstop?.()
   }
 }
@@ -107,11 +119,8 @@ describe('useVoiceRecorder', () => {
     expect(result.current.permissionState).toBe('granted')
     expect(result.current.analyserNode).not.toBeNull()
 
-    // Trigger dataavailable: no debe cambiar el estado ni exponer audio.
     expect(typeof result.current.analyserNode).toBe('object')
-    const before = { ...result.current }
     await act(async () => {
-      // no hay acceso directo al recorder, así que solo verificamos que no hay campos tipo audioUrl/blob en el hook
       result.current.stopRecording()
     })
 
@@ -122,9 +131,12 @@ describe('useVoiceRecorder', () => {
     expect(sourceDisconnect).toHaveBeenCalled()
     expect(close).toHaveBeenCalled()
 
-    // No persistencia: el hook no expone ningún blob/url de audio
-    expect(Object.keys(before)).not.toContain('audioUrl')
-    expect(Object.keys(before)).not.toContain('blob')
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(result.current.recordingEmpty).toBe(false)
+    expect(result.current.recordingUrl).toMatch(/^blob:/)
   })
 })
 

@@ -11,6 +11,8 @@ export function SoundImitation({ animal }) {
   const {
     permissionState,
     status,
+    recordingUrl,
+    recordingEmpty,
     analyserNode,
     requestPermission,
     startRecording,
@@ -134,6 +136,32 @@ export function SoundImitation({ animal }) {
           <p className="text-sm font-semibold text-emerald-900" role="status">
             {celebrationMessage}
           </p>
+
+          {recordingUrl ? (
+            <div className="mt-4">
+              <p className="text-sm text-emerald-900" id="playback-your-recording-label">
+                Así quedó tu grabación. Puedes escucharla cuantas veces quieras.
+              </p>
+              <audio
+                key={recordingUrl}
+                controls
+                playsInline
+                preload="metadata"
+                src={recordingUrl}
+                className="mt-2 min-h-12 w-full rounded-xl border border-emerald-200 bg-white"
+                aria-labelledby="playback-your-recording-label"
+              />
+            </div>
+          ) : recordingEmpty ? (
+            <p className="mt-3 text-sm text-emerald-800" role="status">
+              Esta vez la grabación quedó vacía. Prueba de nuevo con el botón Repetir.
+            </p>
+          ) : (
+            <p className="mt-3 text-sm text-emerald-800" aria-live="polite">
+              Preparando tu audio…
+            </p>
+          )}
+
           <button
             ref={repeatBtnRef}
             type="button"
@@ -165,6 +193,10 @@ export function SoundImitation({ animal }) {
                 aria-describedby="imitate-help"
                 disabled={!canRecord}
                 onClick={async () => {
+                  console.log(
+                    '[SoundImitation] botón presionado, estado:',
+                    permissionState,
+                  )
                   // `startRecording` vuelve a pedir getUserMedia, así no dependemos
                   // de `permissionState` en el mismo tick.
                   await requestPermission()
