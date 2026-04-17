@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/**
+ * Tokens de color por región (evitar hex sueltos en JSX).
+ * Se ampliarán en fases siguientes con el resto de regiones.
+ */
+:root {
+  --color-region-amazonia: #1b4332;
+  --color-region-amazonia-light: #d8f3dc;
+  --color-region-amazonia-accent: #398260;
+  --color-region-andes: #1d3557;
+  --color-region-andes-light: #e8f0ff;
+  --color-region-andes-accent: #457b9d;
+  --color-region-caribe: #9d0208;
+  --color-region-caribe-light: #ffccd5;
+  --color-region-caribe-accent: #d00000;
+  --color-region-pacifico: #5a189a;
+  --color-region-pacifico-light: #e0c3fc;
+  --color-region-pacifico-accent: #7b2cbf;
+  --color-region-orinoquia: #98561d;
+  --color-region-orinoquia-light: #ffe8cc;
+  --color-region-orinoquia-accent: #e36414;
+}
+
+@layer base {
+  /* Base mínima 16px: legibilidad para adultos mediadores en móvil (accesibilidad cognitiva). */
+  html {
+    @apply antialiased;
+    font-size: 100%;
+  }
+
+  body {
+    @apply m-0 min-h-dvh bg-stone-50 text-stone-900;
+    font-size: max(16px, 1rem);
+  }
+
+  /* Foco visible transversal (WCAG 2.4.7) */
+  :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    @apply outline outline-[3px] outline-offset-2 outline-emerald-800;
+  }
+
+  .skip-link {
+    @apply sr-only;
+  }
+
+  .skip-link:focus {
+    @apply not-sr-only absolute left-4 top-4 z-[100] rounded-md bg-white px-4 py-3 text-stone-900 shadow-lg;
+  }
+
+  .skip-link:focus-visible {
+    @apply not-sr-only absolute left-4 top-4 z-[100] rounded-md bg-white px-4 py-3 text-stone-900 shadow-lg;
+  }
+}
+
+@keyframes wave {
+  0%,
+  100% {
+    height: 6px;
+    opacity: 0.65;
+  }
+  50% {
+    height: 18px;
+    opacity: 1;
+  }
+}

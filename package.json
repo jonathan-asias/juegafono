@@ -1,0 +1,60 @@
+{
+  "name": "juegafono",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:https": "cross-env VITE_DEV_HTTPS=1 vite",
+    "build": "vite build",
+    "build:analyze": "cross-env ANALYZE=1 vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "lint": "eslint .",
+    "lint:a11y": "axe http://127.0.0.1:4173 -q",
+    "gen:pwa-icons": "pwa-asset-generator public/icons/favicon.svg public/icons --icon-only --scrape false --padding \"0\" --opaque false --type png"
+  },
+  "dependencies": {
+    "@react-aria/button": "^3.15.0",
+    "@react-aria/focus": "^3.22.0",
+    "dexie": "^4.0.11",
+    "framer-motion": "^11.18.2",
+    "howler": "^2.2.4",
+    "prop-types": "^15.8.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/cli": "^4.11.1",
+    "@eslint/js": "^9.15.0",
+    "@playwright/test": "^1.59.1",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.0.1",
+    "@testing-library/user-event": "^14.6.1",
+    "@vitejs/plugin-basic-ssl": "^1.1.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "@vitest/coverage-v8": "^2.1.9",
+    "autoprefixer": "^10.4.20",
+    "axe-core": "^4.11.3",
+    "cross-env": "^10.1.0",
+    "eslint": "^9.15.0",
+    "eslint-plugin-react-hooks": "^5.0.0",
+    "eslint-plugin-react-refresh": "^0.4.14",
+    "globals": "^15.12.0",
+    "jsdom": "^25.0.1",
+    "playwright": "^1.49.0",
+    "postcss": "^8.4.49",
+    "pwa-asset-generator": "^6.3.0",
+    "rollup-plugin-visualizer": "^7.0.1",
+    "tailwindcss": "^3.4.17",
+    "vite": "^5.4.11",
+    "vite-plugin-pwa": "^0.21.1",
+    "vitest": "^2.1.8",
+    "workbox-window": "^7.3.0"
+  }
+}
