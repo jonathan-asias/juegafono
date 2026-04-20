@@ -2,43 +2,40 @@
 @tailwind components;
 @tailwind utilities;
 
-/**
- * Tokens de color por región (evitar hex sueltos en JSX).
- * Se ampliarán en fases siguientes con el resto de regiones.
- */
-:root {
-  --color-region-amazonia: #1b4332;
-  --color-region-amazonia-light: #d8f3dc;
-  --color-region-amazonia-accent: #398260;
-  --color-region-andes: #1d3557;
-  --color-region-andes-light: #e8f0ff;
-  --color-region-andes-accent: #457b9d;
-  --color-region-caribe: #9d0208;
-  --color-region-caribe-light: #ffccd5;
-  --color-region-caribe-accent: #d00000;
-  --color-region-pacifico: #5a189a;
-  --color-region-pacifico-light: #e0c3fc;
-  --color-region-pacifico-accent: #7b2cbf;
-  --color-region-orinoquia: #98561d;
-  --color-region-orinoquia-light: #ffe8cc;
-  --color-region-orinoquia-accent: #e36414;
-}
-
 @layer base {
   /* Base mínima 16px: legibilidad para adultos mediadores en móvil (accesibilidad cognitiva). */
   html {
     @apply antialiased;
     font-size: 100%;
+    width: 100%;
+    max-width: 100%;
+    /* `hidden` evita scroll horizontal en más navegadores que `clip` (p. ej. WebViews). */
+    overflow-x: hidden;
   }
 
   body {
-    @apply m-0 min-h-dvh bg-stone-50 text-stone-900;
+    @apply m-0 min-h-dvh w-full max-w-full overflow-x-hidden;
+    background: var(--color-bg-base);
+    color: var(--color-ink);
+    font-family: var(--font-body);
     font-size: max(16px, 1rem);
+  }
+
+  #root {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  :where(h1, h2, h3) {
+    font-family: var(--font-display);
+    color: var(--color-ink);
   }
 
   /* Foco visible transversal (WCAG 2.4.7) */
   :where(a, button, input, textarea, select, [tabindex]):focus-visible {
-    @apply outline outline-[3px] outline-offset-2 outline-emerald-800;
+    outline: 3px solid rgba(44, 36, 22, 0.6);
+    outline-offset: 2px;
   }
 
   .skip-link {
@@ -46,11 +43,15 @@
   }
 
   .skip-link:focus {
-    @apply not-sr-only absolute left-4 top-4 z-[100] rounded-md bg-white px-4 py-3 text-stone-900 shadow-lg;
+    @apply not-sr-only absolute left-4 top-4 z-[100] rounded-md px-4 py-3 shadow-lg;
+    background: var(--color-bg-card);
+    color: var(--color-ink);
   }
 
   .skip-link:focus-visible {
-    @apply not-sr-only absolute left-4 top-4 z-[100] rounded-md bg-white px-4 py-3 text-stone-900 shadow-lg;
+    @apply not-sr-only absolute left-4 top-4 z-[100] rounded-md px-4 py-3 shadow-lg;
+    background: var(--color-bg-card);
+    color: var(--color-ink);
   }
 }
 
@@ -64,4 +65,20 @@
     height: 18px;
     opacity: 1;
   }
+}
+
+@keyframes ringPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(253, 246, 236, 0.0);
+  }
+  40% {
+    box-shadow: 0 0 0 10px rgba(253, 246, 236, 0.18);
+  }
+  100% {
+    box-shadow: 0 0 0 18px rgba(253, 246, 236, 0);
+  }
+}
+
+.ring-pulse {
+  animation: ringPulse 1200ms ease-out infinite;
 }

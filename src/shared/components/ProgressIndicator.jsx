@@ -7,12 +7,17 @@ import PropTypes from 'prop-types'
 export function ProgressIndicator({ className = '' }) {
   return (
     <div
-      className={`flex items-center gap-2 ${className}`}
+      className={`texture-grain flex items-center gap-2 rounded-full border px-4 py-3 ${className}`}
+      style={{
+        borderColor: 'rgba(44,36,22,0.1)',
+        backgroundColor: 'var(--color-bg-card)',
+        borderRadius: 'var(--radius-full)',
+      }}
       aria-hidden="true"
     >
-      <span className="h-2 flex-1 rounded-full bg-emerald-700/30" />
-      <span className="h-2 flex-1 rounded-full bg-emerald-700/20" />
-      <span className="h-2 flex-1 rounded-full bg-emerald-700/10" />
+      <span className="h-2 flex-1 rounded-full" style={{ backgroundColor: 'rgba(44,36,22,0.18)' }} />
+      <span className="h-2 flex-1 rounded-full" style={{ backgroundColor: 'rgba(44,36,22,0.12)' }} />
+      <span className="h-2 flex-1 rounded-full" style={{ backgroundColor: 'rgba(44,36,22,0.08)' }} />
     </div>
   )
 }

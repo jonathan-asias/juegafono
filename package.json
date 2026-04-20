@@ -20,6 +20,8 @@
     "gen:pwa-icons": "pwa-asset-generator public/icons/favicon.svg public/icons --icon-only --scrape false --padding \"0\" --opaque false --type png"
   },
   "dependencies": {
+    "@fontsource/dm-sans": "^5.2.8",
+    "@fontsource/fraunces": "^5.2.9",
     "@react-aria/button": "^3.15.0",
     "@react-aria/focus": "^3.22.0",
     "dexie": "^4.0.11",
@@ -27,7 +29,8 @@
     "howler": "^2.2.4",
     "prop-types": "^15.8.1",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "workbox-window": "^7.3.0"
   },
   "devDependencies": {
     "@axe-core/cli": "^4.11.1",
@@ -54,7 +57,6 @@
     "tailwindcss": "^3.4.17",
     "vite": "^5.4.11",
     "vite-plugin-pwa": "^0.21.1",
-    "vitest": "^2.1.8",
-    "workbox-window": "^7.3.0"
+    "vitest": "^2.1.8"
   }
 }

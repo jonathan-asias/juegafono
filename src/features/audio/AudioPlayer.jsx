@@ -7,11 +7,16 @@ import { SoundButton } from './SoundButton.jsx'
  */
 export function AudioPlayer({ region }) {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div className="grid min-w-0 grid-cols-1 gap-md sm:grid-cols-2">
       {region.animals.map((animal) => (
         <div
           key={animal.id}
-          className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm"
+          className="min-w-0 rounded-xl border p-md"
+          style={{
+            borderRadius: 'var(--radius-lg)',
+            borderColor: 'rgba(44,36,22,0.1)',
+            backgroundColor: 'var(--color-bg-card)',
+          }}
         >
           <div className="flex items-start gap-4">
             <img
@@ -24,13 +29,16 @@ export function AudioPlayer({ region }) {
               decoding="async"
             />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-stone-900">{animal.name}</p>
-              <p className="mt-1 text-xs text-stone-600">{animal.scientificName}</p>
-              <p className="mt-2 text-sm text-stone-700">{animal.funFact}</p>
-              <div className="mt-4">
+              <p className="font-body text-body font-semibold text-ink">{animal.name}</p>
+              <p className="mt-xs break-words font-body text-small italic text-ink-muted">
+                {animal.scientificName}
+              </p>
+              <p className="mt-sm font-body text-body text-ink-soft">{animal.funFact}</p>
+              <div className="mt-md">
                 <SoundButton
                   labelAnimalName={animal.name}
                   audioSrc={animal.audioSrc}
+                  regionSlug={region.slug}
                 />
               </div>
             </div>

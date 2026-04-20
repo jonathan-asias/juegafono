@@ -7,7 +7,7 @@
  *   Están completos a nivel de schema, pero con contenido placeholder y `animals: []`.
  * @typedef {'representativo' | 'secundario'} AnimalType
  * @typedef {{ id: string, name: string, scientificName: string, type: AnimalType, audioSrc: string, imageSrc: string, funFact: string, audioDescription: string }} Animal
- * @typedef {{ id: string, name: string, slug: string, emoji: string, available: boolean, colorVar: string, colorVarLight: string, colorVarAccent: string, shortDescription: string, longDescription: string, soundscape: string, animals: Animal[], game: { type: 'guess-audio', question: string, distractorAnimalIds: string[] }, printableAsset: string }} Region
+ * @typedef {{ id: string, name: string, slug: string, emoji: string, available: boolean, imageSrc?: string, shortDescription: string, longDescription: string, soundscape: string, animals: Animal[], game: { type: 'guess-audio', question: string, distractorAnimalIds: string[] }, printableAsset: string }} Region
  */
 
 /** @type {Region[]} */
@@ -18,9 +18,7 @@ export const REGIONS = [
     slug: 'amazonia',
     emoji: '🌿',
     available: true,
-    colorVar: '--color-region-amazonia',
-    colorVarLight: '--color-region-amazonia-light',
-    colorVarAccent: '--color-region-amazonia-accent',
+    imageSrc: '/assets/images/amazonia/amazonia.png',
     shortDescription: 'Selva y ríos con sonidos únicos de fauna y agua.',
     longDescription:
       'La Amazonía colombiana es un mosaico de selva y ríos. Aquí conviven animales que cantan, saltan y nadan, creando una orquesta natural para explorar con calma.',
@@ -68,9 +66,7 @@ export const REGIONS = [
     slug: 'andes',
     emoji: '⛰️',
     available: false,
-    colorVar: '--color-region-andes',
-    colorVarLight: '--color-region-andes-light',
-    colorVarAccent: '--color-region-andes-accent',
+    imageSrc: '/assets/images/andes/andes.png',
     shortDescription: 'Montañas y páramos con viento, aves y agua.',
     longDescription: 'Próximamente: páramos, bosques de niebla y aves.',
     soundscape: 'Próximamente.',
@@ -88,9 +84,7 @@ export const REGIONS = [
     slug: 'caribe',
     emoji: '🌊',
     available: false,
-    colorVar: '--color-region-caribe',
-    colorVarLight: '--color-region-caribe-light',
-    colorVarAccent: '--color-region-caribe-accent',
+    imageSrc: '/assets/images/caribe/caribe.png',
     shortDescription: 'Mar, playa y manglares llenos de ritmos tropicales.',
     longDescription: 'Próximamente: manglares, playas y aves playeras.',
     soundscape: 'Próximamente.',
@@ -108,9 +102,7 @@ export const REGIONS = [
     slug: 'pacifico',
     emoji: '🥁',
     available: false,
-    colorVar: '--color-region-pacifico',
-    colorVarLight: '--color-region-pacifico-light',
-    colorVarAccent: '--color-region-pacifico-accent',
+    imageSrc: 'assets/images/pacifico/pacífico.png',
     shortDescription: 'Chirimía, mar y selva húmeda con mucha vida.',
     longDescription: 'Próximamente: selva húmeda y cultura sonora del Pacífico.',
     soundscape: 'Próximamente.',
@@ -128,9 +120,7 @@ export const REGIONS = [
     slug: 'orinoquia',
     emoji: '🌅',
     available: false,
-    colorVar: '--color-region-orinoquia',
-    colorVarLight: '--color-region-orinoquia-light',
-    colorVarAccent: '--color-region-orinoquia-accent',
+    imageSrc: '/assets/images/orinoquia/oriniquia.png',
     shortDescription: 'Llanos amplios con vientos, aves y sabanas.',
     longDescription: 'Próximamente: llanos, ríos y cantos al amanecer.',
     soundscape: 'Próximamente.',

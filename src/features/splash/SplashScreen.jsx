@@ -1,65 +1,57 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import PropTypes from 'prop-types'
 import { useReducedMotion } from '../../shared/hooks/useReducedMotion.js'
 
 /**
- * Pantalla de inicio: estática hasta que el usuario interactúe (sin animación automática al cargar).
- * Al cerrar, solo entonces puede aplicarse transición (respeta prefers-reduced-motion).
+ * Splash de carga (excepción permitida: animación de entrada).
  * @param {{ onDone: () => void }} props
  */
 export function SplashScreen({ onDone }) {
   const reducedMotion = useReducedMotion()
-  const splashRef = useRef(null)
-  const [closing, setClosing] = useState(false)
 
   useEffect(() => {
-    splashRef.current?.focus()
-  }, [])
-
-  const dismiss = () => {
-    if (reducedMotion) {
-      onDone()
-      return
-    }
-    setClosing(true)
-  }
+    const t = window.setTimeout(() => onDone(), 2000)
+    return () => window.clearTimeout(t)
+  }, [onDone])
 
   return (
-    <motion.div
-      ref={splashRef}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-emerald-950 px-6"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="splash-title"
-      initial={false}
-      animate={closing ? { opacity: 0 } : { opacity: 1 }}
-      transition={{ duration: 0.35, ease: 'easeInOut' }}
-      onAnimationComplete={() => {
-        if (closing) onDone()
-      }}
-      onClick={dismiss}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          dismiss()
-        }
-      }}
-      tabIndex={0}
+    <div
+      className="texture-grain fixed inset-0 z-50 flex items-center justify-center bg-bg-base px-5"
+      role="status"
+      aria-label="Cargando Juegáfono"
     >
-      <div className="text-center">
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-emerald-800/40 text-4xl text-emerald-50 shadow-sm">
-          🎧
+      <div className="mx-auto w-full max-w-md text-center">
+        <div className="mx-auto flex w-full max-w-[280px] items-center justify-center">
+          <img
+            src="/assets/images/logoJuegafono.png"
+            alt="Logotipo de Juegáfono: auricular con ondas de sonido y notas musicales."
+            width={560}
+            height={560}
+            className="h-auto w-full max-h-[min(50dvh,280px)] object-contain"
+            decoding="async"
+            fetchPriority="high"
+          />
         </div>
-        <h1 id="splash-title" className="mt-5 text-3xl font-extrabold tracking-tight text-emerald-50">
-          Juegáfono
-        </h1>
-        <p className="mt-2 text-sm text-emerald-100/90">
-          Exploración sonora para primera infancia
+
+        <motion.h1
+          className="mt-lg font-display text-hero font-semibold text-ink"
+          initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -20 }}
+          animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: 'easeOut' }}
+        >
+
+        </motion.h1>
+
+        <p className="mt-sm font-body text-body text-ink-soft">
+          Sonidos de Colombia para explorar
         </p>
-        <p className="mt-6 text-xs text-emerald-100/70">Toca o pulsa una tecla para continuar</p>
+
+        <div className="mt-lg flex items-center justify-center">
+          <span className="h-2 w-2 rounded-full bg-amazonia-mid animate-pulse" aria-hidden="true" />
+        </div>
       </div>
-    </motion.div>
+    </div>
   )
 }
 

@@ -29,6 +29,39 @@ db.version(1).stores({
   gameHistory: 'id, firstPlayedAt, plays',
 })
 
+// App settings (no PII): flags simples de UX (p. ej. primera vez).
+db.version(2).stores({
+  regionProgress: 'slug, visitedAt',
+  gameHistory: 'id, firstPlayedAt, plays',
+  appSettings: 'key',
+})
+
+/**
+ * @param {string} key
+ * @returns {Promise<any>}
+ */
+export async function getAppSetting(key) {
+  try {
+    const row = await db.table('appSettings').get(key)
+    return row?.value
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * @param {string} key
+ * @param {any} value
+ * @returns {Promise<void>}
+ */
+export async function setAppSetting(key, value) {
+  try {
+    await db.table('appSettings').put({ key, value })
+  } catch {
+    // fail silently: no romper UX si IndexedDB falla
+  }
+}
+
 /**
  * Hook: progreso mínimo por región (visitada o no).
  * Devuelve valores por defecto seguros cuando IndexedDB está vacío.

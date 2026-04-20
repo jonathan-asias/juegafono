@@ -1,0 +1,86 @@
+/* Design tokens — Juegáfono (editorial infantil contemporáneo, risograph) */
+
+:root {
+  /* PALETA GLOBAL */
+  --color-bg-base: #faf0e6; /* fondo cálido neutro — como el papel */
+  --color-bg-card: #fdf6ec; /* cards ligeramente más claro */
+  --color-ink: #2c2416; /* texto principal — casi negro cálido */
+  --color-ink-soft: #6b5744; /* texto secundario — marrón medio */
+  --color-ink-muted: #a89880; /* texto terciario — beige oscuro */
+
+  /* PALETA POR REGIÓN */
+  /* Amazonía */
+  --color-amazonia-dark: #1b4d3e;
+  --color-amazonia-mid: #2d7d5f;
+  --color-amazonia-light: #c8e6c0;
+  --color-amazonia-accent: #f4a261;
+
+  /* Andes */
+  --color-andes-dark: #4a3728;
+  --color-andes-mid: #8b6347;
+  --color-andes-light: #e8d5b7;
+  --color-andes-accent: #e76f51;
+
+  /* Caribe */
+  --color-caribe-dark: #1a5276;
+  --color-caribe-mid: #2e86ab;
+  --color-caribe-light: #c5e8f0;
+  --color-caribe-accent: #f4d03f;
+
+  /* Pacífico */
+  --color-pacifico-dark: #4a235a;
+  --color-pacifico-mid: #7b3f9e;
+  --color-pacifico-light: #e8d5f0;
+  --color-pacifico-accent: #52c4a0;
+
+  /* Orinoquía */
+  --color-orinoquia-dark: #7d4e00;
+  --color-orinoquia-mid: #c27c0e;
+  --color-orinoquia-light: #fde8b0;
+  --color-orinoquia-accent: #e74c3c;
+
+  /* TIPOGRAFÍA */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+
+  --text-hero: clamp(2rem, 6vw, 3.5rem);
+  --text-h1: clamp(1.75rem, 5vw, 2.5rem);
+  --text-h2: clamp(1.25rem, 4vw, 1.75rem);
+  --text-body: clamp(1rem, 3vw, 1.125rem);
+  --text-small: 0.875rem;
+
+  /* ESPACIADO */
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1.25rem;
+  --space-lg: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 5rem;
+
+  /* BORDES Y RADIO */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 40px;
+  --radius-full: 9999px;
+}
+
+/* Textura granulada sutil (tipo risograph) — sin imágenes externas */
+.texture-grain {
+  position: relative;
+  isolation: isolate;
+}
+
+.texture-grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='180'%20height='180'%20viewBox='0%200%20180%20180'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.65'%20numOctaves='3'%20stitchTiles='stitch'/%3E%3C/filter%3E%3Crect%20width='180'%20height='180'%20filter='url(%23n)'%20opacity='1'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  opacity: 0.04;
+  pointer-events: none;
+  border-radius: inherit;
+  mix-blend-mode: multiply;
+  z-index: 1;
+}
+

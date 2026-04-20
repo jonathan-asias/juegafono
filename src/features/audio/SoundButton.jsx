@@ -3,12 +3,45 @@ import { useRef } from 'react'
 import PropTypes from 'prop-types'
 import { useAudioEngine } from './useAudioEngine.js'
 import { useReducedMotion } from '../../shared/hooks/useReducedMotion.js'
+import { PauseIcon, PlayIcon } from './audioIcons.jsx'
+
+function regionVar(slug, tone) {
+  return `var(--color-${slug}-${tone})`
+}
+
+function SpinnerIcon(props) {
+  return (
+    <svg
+      width="28"
+      height="28"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      {...props}
+    >
+      <circle
+        cx="12"
+        cy="12"
+        r="9"
+        stroke="currentColor"
+        strokeOpacity="0.25"
+        strokeWidth="2"
+      />
+      <path
+        d="M21 12a9 9 0 0 0-9-9"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
 
 /**
  * Botón grande para reproducir/pausar un sonido (Fase 4: onda animada).
- * @param {{ labelAnimalName: string, audioSrc: string }} props
+ * @param {{ labelAnimalName: string, audioSrc: string, regionSlug: string }} props
  */
-export function SoundButton({ labelAnimalName, audioSrc }) {
+export function SoundButton({ labelAnimalName, audioSrc, regionSlug }) {
   const ref = useRef(null)
   const audio = useAudioEngine(audioSrc)
   const reducedMotion = useReducedMotion()
@@ -30,49 +63,42 @@ export function SoundButton({ labelAnimalName, audioSrc }) {
     ref,
   )
 
-  const stateLabel = audio.hasError
-    ? 'Error'
-    : audio.isLoading
-      ? 'Cargando'
-      : audio.isPlaying
-        ? 'Reproduciendo'
-        : 'Listo'
-
-  const showWaveAnimation = audio.isPlaying && !reducedMotion && !audio.hasError
+  const baseBg = audio.hasError
+    ? 'var(--color-ink-soft)'
+    : regionVar(regionSlug, 'dark')
+  const iconColor = 'var(--color-bg-base)'
 
   return (
     <button
       {...buttonProps}
       ref={ref}
       type="button"
-      className="flex min-h-[80px] w-full items-center justify-center gap-3 rounded-2xl border border-stone-300 bg-white px-4 py-4 text-base font-bold text-stone-900 shadow-sm"
+      className="flex min-h-12 w-full flex-col items-center justify-center gap-sm font-body"
     >
-      <span aria-hidden="true" className="text-2xl">
-        {audio.hasError ? '⚠️' : audio.isPlaying ? '⏸️' : '🔊'}
+      <span
+        className={[
+          'relative flex h-[88px] w-[88px] items-center justify-center rounded-full',
+          audio.isPlaying && !reducedMotion && !audio.hasError ? 'ring-pulse' : '',
+        ].join(' ')}
+        style={{ backgroundColor: baseBg }}
+      >
+        {audio.isLoading ? (
+          <span style={{ color: iconColor }} className="animate-spin">
+            <SpinnerIcon />
+          </span>
+        ) : audio.hasError ? (
+          <span style={{ color: iconColor }} className="text-[22px] font-semibold">
+            ×
+          </span>
+        ) : (
+          <span style={{ color: iconColor }} className="flex items-center justify-center">
+            {audio.isPlaying ? <PauseIcon /> : <PlayIcon />}
+          </span>
+        )}
       </span>
 
-      <span className="flex items-center gap-3">
-        <span>{stateLabel}</span>
-
-        <span
-          aria-hidden="true"
-          className="flex h-5 w-7 items-end justify-center gap-1"
-        >
-          {[0, 1, 2].map((i) => (
-            <span
-              // eslint-disable-next-line react/no-array-index-key
-              key={i}
-              className={[
-                'block w-1 rounded-full bg-emerald-800/80',
-                showWaveAnimation ? 'animate-[wave_900ms_ease-in-out_infinite]' : '',
-              ].join(' ')}
-              style={{
-                height: showWaveAnimation ? undefined : 6,
-                animationDelay: showWaveAnimation ? `${i * 140}ms` : undefined,
-              }}
-            />
-          ))}
-        </span>
+      <span className="text-center font-body text-small text-ink-soft">
+        {labelAnimalName}
       </span>
     </button>
   )
@@ -81,4 +107,5 @@ export function SoundButton({ labelAnimalName, audioSrc }) {
 SoundButton.propTypes = {
   labelAnimalName: PropTypes.string.isRequired,
   audioSrc: PropTypes.string.isRequired,
+  regionSlug: PropTypes.string.isRequired,
 }

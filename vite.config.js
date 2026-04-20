@@ -52,6 +52,8 @@ export default defineConfig(({ mode }) => {
         : []),
       VitePWA({
         registerType: 'autoUpdate',
+        /** El registro lo hace `UpdateNotification` con `workbox-window` (sin script duplicado). */
+        injectRegister: false,
         includeAssets: [
           'icons/favicon.svg',
           'icons/icon-192x192.png',

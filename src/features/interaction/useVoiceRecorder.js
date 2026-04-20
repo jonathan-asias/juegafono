@@ -210,10 +210,18 @@ export function useVoiceRecorder() {
       } else {
         const ctx = new AudioContextCtor()
         audioContextRef.current = ctx
+        try {
+          if (ctx.state === 'suspended') {
+            await ctx.resume()
+          }
+        } catch {
+          // Sin resume el analizador suele quedar en silencio; la grabación sigue.
+        }
         const source = ctx.createMediaStreamSource(stream)
         sourceNodeRef.current = source
         const analyser = ctx.createAnalyser()
         analyser.fftSize = 2048
+        analyser.smoothingTimeConstant = 0.65
         analyserRef.current = analyser
         source.connect(analyser)
         setAnalyserNode(analyser)

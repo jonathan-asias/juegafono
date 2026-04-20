@@ -9,7 +9,7 @@ export function AccessibilityProvider({ children }) {
   return (
     <>
       <LiveAnnouncer>
-        <main id="main-content" className="min-h-dvh">
+        <main id="main-content" className="min-h-dvh min-w-0 max-w-full overflow-x-hidden">
           {children}
         </main>
       </LiveAnnouncer>
