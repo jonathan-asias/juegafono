@@ -20,6 +20,9 @@ export function Footer({ className = '' }) {
             <span className="font-semibold text-ink">Juegáfono</span> — Sonidos de Colombia para
             explorar.
           </p>
+          <p className="font-body text-small text-ink-muted">
+            Desarrollado por <span className="font-semibold text-ink">Vórtico SAS</span>
+          </p>
           <p className="font-body text-small text-ink-muted">© {year}</p>
         </div>
       </div>

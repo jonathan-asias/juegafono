@@ -39,7 +39,8 @@ export function UpdateNotification() {
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return undefined
 
-    const wb = new Workbox(serviceWorkerScriptURL())
+    const existing = globalThis.__JUEGAFONO_WB__
+    const wb = existing ?? new Workbox(serviceWorkerScriptURL())
     wbRef.current = wb
 
     const onWaiting = (event) => {
@@ -50,9 +51,12 @@ export function UpdateNotification() {
 
     wb.addEventListener('waiting', onWaiting)
 
-    wb.register({ immediate: true }).catch(() => {
-      // Sin SW (p. ej. dev) o registro fallido: no mostrar banner.
-    })
+    // Si `main.jsx` ya registró, no duplicamos el registro aquí.
+    if (!existing) {
+      wb.register({ immediate: true }).catch(() => {
+        // Sin SW (p. ej. dev) o registro fallido: no mostrar banner.
+      })
+    }
 
     return () => {
       wb.removeEventListener('waiting', onWaiting)

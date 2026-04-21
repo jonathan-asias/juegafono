@@ -40,11 +40,14 @@ export function SplashScreen({ onDone }) {
           animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: 'easeOut' }}
         >
-
+          Juegáfono
         </motion.h1>
 
         <p className="mt-sm font-body text-body text-ink-soft">
           Sonidos de Colombia para explorar
+        </p>
+        <p className="mt-xs font-body text-small text-ink-muted">
+          Desarrollado por <span className="font-semibold text-ink">Vórtico SAS</span>
         </p>
 
         <div className="mt-lg flex items-center justify-center">
