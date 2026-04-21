@@ -16,6 +16,6 @@ vi.mock('workbox-window', () => ({
 describe('App', () => {
   it('renderiza el mapa de regiones', () => {
     render(<App />)
-    expect(screen.getByText(/Explora sonidos de Colombia/i)).toBeInTheDocument()
+    expect(screen.getByText(/Sonidos de Colombia para explorar/i)).toBeInTheDocument()
   })
 })

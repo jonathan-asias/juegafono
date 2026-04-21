@@ -15,8 +15,8 @@ const GAME_HINT_IMAGE_SRC = '/assets/images/orejon-whisper.png'
 
 function animalEmoji(animalId) {
   const id = (animalId ?? '').toLowerCase()
-  if (id.includes('delfin')) return '🐬'
-  if (id.includes('rana')) return '🐸'
+  if (id.includes('jaguar')) return '🐆'
+  if (id.includes('mono')) return '🐒'
   if (id.includes('condor')) return '🦅'
   if (id.includes('guacamaya')) return '🦜'
   return '🐾'
